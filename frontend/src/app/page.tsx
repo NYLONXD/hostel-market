@@ -1,5 +1,7 @@
 "use client";
 
+import { Banknote, HandCoins, MapPin, PackageCheck, ShoppingBasket, Store } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -7,61 +9,47 @@ import { useAuth } from "@/components/AuthProvider";
 import { LinkButton } from "@/components/ui";
 
 const steps = [
-  { t: "List your stash", d: "Got extra Maggi, chips or cold drinks? Set a price and the hours you're awake to sell." },
-  { t: "Get a request", d: "Hungry hostel-mates send requests. Accept one; the rest wait in line in case it falls through." },
-  { t: "Hand over & pay", d: "Pay by UPI or cash at the door. Both of you confirm each step, so nothing gets lost." },
+  { title: "List your stash", text: "Got spare Maggi or a few cold drinks? Add a photo, set your price and choose your pickup hours.", icon: Store },
+  { title: "Find your snack", text: "Browse what’s available in your hostel and send the seller a request when something hits the spot.", icon: ShoppingBasket },
+  { title: "Meet at the door", text: "Agree on pickup, pay by UPI or cash and confirm the handover together.", icon: PackageCheck },
 ];
 
 export default function Home() {
   const { user, ready } = useAuth();
   const router = useRouter();
-
   useEffect(() => {
     if (ready && user) router.replace("/listings");
   }, [ready, user, router]);
 
   return (
-    <div className="space-y-14 py-6">
-      <section className="grid items-center gap-10 md:grid-cols-[1.2fr_1fr]">
-        <div className="space-y-5">
-          <p className="text-sm font-semibold uppercase tracking-widest text-brand">For hostel residents only</p>
-          <h1 className="font-display text-4xl font-extrabold leading-tight sm:text-5xl">
-            Craving snacks at 2 AM? Someone down the corridor has them.
-          </h1>
-          <p className="max-w-xl text-lg text-muted">
-            Midnight Munchies is a late-night snack board for your hostel: every listing stays inside your hostel,
-            buyers are verified students, and every order is tracked from request to handover.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <LinkButton href="/register">Create an account</LinkButton>
-            <LinkButton href="/login" variant="secondary">
-              Sign in
-            </LinkButton>
+    <div>
+      <section className="market-poster landing-poster">
+        <div className="poster-copy">
+          <p className="poster-kicker"><span className="kicker-rule" />The hostel snack market</p>
+          <h1>Late-night bites.<br /><em>Down the hall.</em></h1>
+          <p className="poster-description">Buy and sell snacks with people in your hostel. Your next packet of Maggi could be just a few doors away.</p>
+          <div className="poster-actions">
+            <LinkButton href="/register" className="poster-button">Join your hostel</LinkButton>
+            <a href="#how-it-works" className="poster-text-link">How it works</a>
           </div>
         </div>
-        <div className="relative hidden h-72 md:block" aria-hidden>
-          {[
-            ["Maggi Masala x2", "₹30", "-rotate-3 left-4 top-2"],
-            ["Lay's Magic Masala", "₹20", "rotate-2 right-2 top-24"],
-            ["Cold Coffee (chilled)", "₹40", "-rotate-1 left-12 bottom-0"],
-          ].map(([t, p, pos]) => (
-            <div key={t} className={`absolute w-60 rounded-lg border border-line bg-card p-4 shadow-md ${pos}`}>
-              <div className="mb-3 h-2 w-10 rounded bg-tag" />
-              <p className="font-display font-semibold">{t}</p>
-              <span className="price-tag mt-2 inline-block text-sm">{p}</span>
-            </div>
-          ))}
+        <div className="poster-photo">
+          <Image src="/midnight-snacks.webp" alt="Masala noodles in a green enamel bowl with cold soda and crunchy snacks" fill priority sizes="(max-width: 700px) 94vw, 560px" />
         </div>
       </section>
-
-      <section className="grid gap-4 sm:grid-cols-3">
-        {steps.map((s, i) => (
-          <div key={s.t} className="rounded-xl border border-line bg-card p-5">
-            <span className="font-display text-3xl font-extrabold text-tag">{i + 1}</span>
-            <h2 className="mt-1 font-display text-lg font-semibold">{s.t}</h2>
-            <p className="mt-1 text-sm text-muted">{s.d}</p>
-          </div>
-        ))}
+      <div className="market-strip">
+        <span><MapPin />Inside your hostel</span><span><Banknote />UPI or cash</span><span><HandCoins />Pay at handover</span>
+      </div>
+      <section id="how-it-works" className="how-section">
+        <h2>How it works</h2>
+        <div className="how-grid">
+          {steps.map(({ title, text, icon: Icon }) => (
+            <article key={title}>
+              <span className="step-icon"><Icon size={23} strokeWidth={1.7} aria-hidden /></span>
+              <h3>{title}</h3><p>{text}</p>
+            </article>
+          ))}
+        </div>
       </section>
     </div>
   );

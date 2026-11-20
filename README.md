@@ -17,8 +17,8 @@ docs/        DATABASE.md: ER diagram, schema, normalization, constraints (report
 
 ## Features
 
-- Sign up with hostel, block and year; college-email sign-ups are verified automatically,
-  the rest by an admin. Browsing is open to everyone; buying, selling and chat need verification.
+- Sign up with your hostel, block and year to buy immediately. Add a UPI ID to sell.
+  Starting a chat requires a verified account.
 - Listings with up to 5 photos, categories, condition, full-text search, filters and sorting.
   The feed only shows the viewer's own hostel.
 - Optional seller rules: only one block, only one year of study, only during certain hours (IST).
@@ -62,6 +62,9 @@ uvicorn app.main:app --reload     # http://localhost:8000/docs
 Demo accounts (password `password123`): `admin@college.edu` (admin), `aman@college.edu`,
 `riya@college.edu`, `kabir@college.edu` (Aryabhatta Hostel), `sneha@college.edu` (Kalpana
 Chawla Hostel), `rohan@gmail.com` (unverified).
+
+For an existing database, apply `backend/database/08_self_service_trading.sql` to enable
+buying and selling for existing accounts. Fresh installations already include these rules.
 
 To start over: `python -m scripts.init_db --reset --seed` (asks before deleting data).
 To make your own account an admin: `python -m scripts.make_admin you@college.edu`.

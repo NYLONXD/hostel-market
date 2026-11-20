@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { MapPin, Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { ListingCard } from "@/components/ListingCard";
 import { RequireAuth } from "@/components/RequireAuth";
-import { Button, Empty, ErrorBox, Input, LinkButton, Notice, Photo, Select, Spinner } from "@/components/ui";
+import { Button, Empty, ErrorBox, Input, LinkButton, Photo, Select, Spinner } from "@/components/ui";
 import { useMeta } from "@/components/useMeta";
 import { api, errorText, qs } from "@/lib/api";
 import { CONDITIONS, rupees } from "@/lib/format";
@@ -76,30 +78,27 @@ function Feed({ user }: { user: User }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted">Listings in</p>
-          <h1 className="font-display text-3xl font-bold">{user.hostel_name}</h1>
+      <section className="market-poster feed-poster">
+        <div className="poster-copy">
+          <p className="poster-kicker"><MapPin size={15} />{user.hostel_name}</p>
+          <h1>The hostel <em>market.</em></h1>
+          <LinkButton href="/listings/new" className="poster-button"><Plus size={16} />Create a listing</LinkButton>
         </div>
-        <LinkButton href="/listings/new">+ Sell something</LinkButton>
-      </div>
+        <div className="poster-photo"><Image src="/midnight-snacks.webp" alt="" fill priority sizes="(max-width: 560px) 0px, 430px" /></div>
+      </section>
 
-      {!user.is_verified && (
-        <Notice tone="warn">
-          Your account isn&apos;t verified yet. You can browse, but buying, selling and chatting unlock once a hostel
-          admin verifies you.
-        </Notice>
-      )}
-
-      <div className="grid gap-2 rounded-xl border border-line bg-card p-3 sm:grid-cols-2 lg:grid-cols-6">
-        <Input
-          className="lg:col-span-2"
-          type="search"
-          placeholder="Search books, cycles, kettles…"
-          aria-label="Search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      <div className="filter-panel grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="relative lg:col-span-2">
+          <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+          <Input
+            className="pl-10!"
+            type="search"
+            placeholder="Search your hostel"
+            aria-label="Search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
         <Select aria-label="Category" value={filters.category} onChange={(e) => update({ category: e.target.value })}>
           <option value="">All categories</option>
           {categories.map((c) => (
@@ -177,7 +176,7 @@ function Feed({ user }: { user: User }) {
       )}
       {data && data.items.length > 0 && (
         <>
-          <p className="text-sm text-muted">{data.total} item(s)</p>
+          <div className="results-heading"><h2>Available listings</h2><span>{data.total} {data.total === 1 ? "item" : "items"}</span></div>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {data.items.map((l) => (
               <ListingCard key={l.listing_id} l={l} />

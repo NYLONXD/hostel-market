@@ -220,7 +220,7 @@ the listing price later; old orders must keep their price. So it depends only on
 | CHECK | ranges (year 1-6, price 1-1,000,000, photo position 0-4), enumerations (status, role, condition, payment method), formats (email, UPI ID), multi-column rules (time window pair, verified pair, removed_at ↔ status, closed_at ↔ terminal status, payment method required once paying) |
 | DEFAULT | status 'active' / 'requested', role 'student', timestamps now() |
 | Partial UNIQUE index | `orders_one_live_per_listing`: at most one accepted/paid order per listing (two buyers can never get the same item); `orders_one_request_per_buyer` |
-| Triggers (rules a CHECK can't express) | seller must be verified and have a UPI ID; allowed block must be in the seller's hostel; buyer ≠ seller; message sender must be in the conversation |
+| Triggers (rules a CHECK can't express) | seller needs a UPI ID, allowed block must be in the seller's hostel, buyer ≠ seller, message sender must be in the conversation |
 
 ## 5.4 Triggers, functions, procedures, views, transactions
 
@@ -236,7 +236,7 @@ requested ──accept──▶ accepted ──choose_payment──▶ awaiting_
 | Object | Type | What it does |
 |---|---|---|
 | `trg_set_updated_at` | BEFORE UPDATE trigger | keeps `updated_at` current on users, listings, orders |
-| `trg_listings_validate` | BEFORE INSERT/UPDATE trigger | only verified sellers with a UPI ID; allowed block in own hostel; sets `removed_at` |
+| `trg_listings_validate` | BEFORE INSERT/UPDATE trigger | requires a UPI ID to publish, checks the allowed block belongs to the seller's hostel, sets `removed_at` |
 | `trg_listings_close_requests` | AFTER UPDATE OF status trigger | when an item is sold/removed, rejects every waiting request |
 | `trg_orders_not_own_listing` | BEFORE INSERT trigger | a user can't order their own item |
 | `trg_orders_history` | AFTER INSERT/UPDATE trigger | writes every status change to ORDER_STATUS_HISTORY (audit log) |
@@ -267,7 +267,7 @@ index on unanswered requests for the expiry job.
 | Test | Expected result | Test function |
 |---|---|---|
 | Register with an existing email | UNIQUE violation → 409 `email_taken` | `test_duplicate_email_and_bad_block` |
-| Unverified user creates a listing | trigger → 403 `not_verified` | `test_who_can_sell` |
+| Unverified user creates a listing | 403 `upi_required` until a UPI ID is added, then 201 | `test_who_can_sell` |
 | Buyer from another hostel requests an item | 403 `different_hostel` | `test_eligibility_rules` |
 | Seller accepts a second buyer | 409 `listing_reserved` | `test_only_one_buyer_gets_the_item` |
 | Full order life cycle | listing becomes `sold`, waitlist rejected, 6 history rows | `test_full_order_lifecycle` |

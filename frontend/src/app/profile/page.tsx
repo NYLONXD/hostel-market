@@ -62,7 +62,6 @@ function Profile({ user }: { user: User }) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageTitle>Your profile</PageTitle>
-      {!user.is_verified && <Notice tone="warn">Not verified yet: a hostel admin needs to approve your account.</Notice>}
 
       {stats && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

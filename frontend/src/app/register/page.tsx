@@ -44,10 +44,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="mb-2 font-display text-3xl font-bold">Join Midnight Munchies</h1>
+    <div className="auth-layout mx-auto max-w-lg">
+      <h1 className="auth-title">Join Midnight Munchies</h1>
       <p className="mb-6 text-sm text-muted">
-        Sign up with your college email to be verified instantly. Other emails are verified by a hostel admin.
+        Join your hostel to start buying. Add a UPI ID to your profile when you want to sell.
       </p>
       <Card>
         <form onSubmit={submit} className="space-y-4">

@@ -42,7 +42,6 @@ RETURNS text LANGUAGE sql IMMUTABLE AS $$
     WHEN 'listing_not_found'   THEN 'listing not found'
     WHEN 'listing_unavailable' THEN 'this listing is no longer available'
     WHEN 'own_listing'         THEN 'you cannot buy your own listing'
-    WHEN 'not_verified'        THEN 'verify your account before buying'
     WHEN 'different_hostel'    THEN 'this listing is only open to residents of the seller''s hostel'
     WHEN 'block_restricted'    THEN 'this listing is restricted to residents of one block'
     WHEN 'year_restricted'     THEN 'this listing is restricted to students of one year'
@@ -71,7 +70,7 @@ CREATE TRIGGER orders_updated_at   BEFORE UPDATE ON orders   FOR EACH ROW EXECUT
 -- ---------------------------------------------------------------------------
 
 -- Rules a CHECK constraint cannot express because they need other tables:
---  * only verified users with a UPI ID may create listings;
+--  * sellers need a UPI ID to create listings;
 --  * the "allowed block" rule must name a block of the seller's own hostel;
 --  * removed_at follows status.
 CREATE OR REPLACE FUNCTION trg_listings_validate()
@@ -81,9 +80,6 @@ DECLARE
 BEGIN
   IF TG_OP = 'INSERT' THEN
     SELECT * INTO v_seller FROM users WHERE user_id = NEW.seller_id;
-    IF FOUND AND NOT v_seller.is_verified THEN
-      PERFORM fn_raise(403, 'not_verified', 'verify your account before selling');
-    END IF;
     IF FOUND AND v_seller.upi_id IS NULL THEN
       PERFORM fn_raise(403, 'upi_required', 'add a UPI ID to your profile before selling');
     END IF;
@@ -217,7 +213,6 @@ BEGIN
 
   IF l.status <> 'active'            THEN RETURN 'listing_unavailable'; END IF;
   IF l.seller_id = p_buyer_id        THEN RETURN 'own_listing'; END IF;
-  IF NOT b.is_verified               THEN RETURN 'not_verified'; END IF;
   IF fn_user_hostel(l.seller_id) <> fn_user_hostel(p_buyer_id) THEN RETURN 'different_hostel'; END IF;
   IF l.allowed_block_id IS NOT NULL AND l.allowed_block_id <> b.block_id THEN RETURN 'block_restricted'; END IF;
   IF l.allowed_year IS NOT NULL AND l.allowed_year <> b.year_of_study  THEN RETURN 'year_restricted'; END IF;

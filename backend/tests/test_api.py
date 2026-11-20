@@ -54,15 +54,13 @@ def test_profile_update(api, make_user):
 # ---- listings -------------------------------------------------------------------
 
 def test_who_can_sell(api, make_user, make_listing):
-    unverified = make_user("rohan", verified=False)
-    r = api.post("/api/listings", json={"title": "Lamp", "category": "other", "condition": "good", "price": 100},
-                 headers=unverified.h)
-    assert r.status_code == 403 and err(r) == "not_verified"
-
-    no_upi = make_user("kabir", upi=None)
+    no_upi = make_user("rohan", verified=False, upi=None)
     r = api.post("/api/listings", json={"title": "Lamp", "category": "other", "condition": "good", "price": 100},
                  headers=no_upi.h)
     assert r.status_code == 403 and err(r) == "upi_required"
+    profile = api.patch("/api/users/me", json={"upi_id": "rohan@oksbi"}, headers=no_upi.h)
+    assert profile.status_code == 200 and profile.json()["is_verified"] is False
+    assert make_listing(no_upi)["status"] == "active"
 
     seller = make_user("aman")
     r = api.post("/api/listings", json={"title": "Lamp", "category": "nope", "condition": "good", "price": 100},
@@ -141,7 +139,7 @@ def test_eligibility_rules(api, make_user, make_listing):
     other_hostel = make_user("sneha", block_id=3)
     block_b = make_user("riya", block_id=2, year=3)
     first_year = make_user("kabir", block_id=1, year=1)
-    unverified = make_user("rohan", verified=False)
+    unverified = make_user("rohan", verified=False, upi=None)
 
     def attempt(user, listing):
         return api.post(f"/api/listings/{listing['listing_id']}/orders", headers=user.h)
@@ -149,7 +147,9 @@ def test_eligibility_rules(api, make_user, make_listing):
     plain = make_listing(s)
     assert err(attempt(s, plain)) == "own_listing"
     assert err(attempt(other_hostel, plain)) == "different_hostel"
-    assert err(attempt(unverified, plain)) == "not_verified"
+    detail = api.get(f"/api/listings/{plain['listing_id']}", headers=unverified.h).json()
+    assert detail["viewer"]["can_buy"] is True
+    assert attempt(unverified, plain).status_code == 201
 
     only_block_a = make_listing(s, allowed_block_id=1)
     assert err(attempt(block_b, only_block_a)) == "block_restricted"

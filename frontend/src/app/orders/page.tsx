@@ -40,7 +40,7 @@ function Orders() {
             key={r}
             role="tab"
             aria-selected={role === r}
-            onClick={() => (setOrders(null), setRole(r))}
+            onClick={() => { if (role !== r) { setOrders(null); setRole(r); } }}
             className={`rounded-full px-4 py-1.5 text-sm capitalize ${role === r ? "bg-brand text-brand-ink" : "border border-line bg-card"}`}
           >
             {r}

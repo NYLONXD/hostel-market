@@ -19,18 +19,19 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${heading.variable} ${body.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">
+      {/* Browser extensions can add attributes to body before React hydrates. */}
+      <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
         <AuthProvider>
           {/* Nav and pages read the URL (usePathname/useParams), which Next.js 16 streams in
               behind Suspense so the static shell can be prerendered. */}
-          <Suspense fallback={<div className="h-[61px] border-b border-line" />}>
+          <Suspense fallback={<div className="h-[72px] border-b border-line" />}>
             <Nav />
           </Suspense>
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+          <main className="page-shell">
             <Suspense fallback={<Spinner />}>{children}</Suspense>
           </main>
-          <footer className="border-t border-line py-6 text-center text-xs text-muted">
-            Midnight Munchies · DBMS mini project · FastAPI + PostgreSQL + Next.js
+          <footer className="site-footer">
+            <div><strong>Midnight Munchies</strong><span>Hostel marketplace</span></div>
           </footer>
         </AuthProvider>
       </body>

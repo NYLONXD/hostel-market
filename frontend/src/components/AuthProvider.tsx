@@ -15,8 +15,7 @@ interface AuthState {
   refresh: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthState | null>(null);
-const noopSubscribe = () => () => {};
+const AuthContext = createContext<Pick<AuthState, "signIn" | "signOut" | "refresh"> | null>(null);
 
 function parse(raw: string | null): Session | null {
   try {
@@ -28,9 +27,6 @@ function parse(raw: string | null): Session | null {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const raw = useSyncExternalStore(sessionStore.subscribe, sessionStore.getSnapshot, sessionStore.getServerSnapshot);
-  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const user = useMemo(() => parse(raw)?.user ?? null, [raw]);
 
   const refresh = useCallback(async () => {
     const session = local.getSession();
@@ -64,11 +60,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/login");
   }, [router]);
 
-  return <AuthContext.Provider value={{ user, ready, signIn, signOut, refresh }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ signIn, signOut, refresh }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthState {
   const ctx = useContext(AuthContext);
+  // Each streamed boundary must hydrate with the same session snapshot it rendered on the server.
+  const raw = useSyncExternalStore<string | null | undefined>(
+    sessionStore.subscribe, sessionStore.getSnapshot, sessionStore.getServerSnapshot,
+  );
+  const user = useMemo(() => parse(raw ?? null)?.user ?? null, [raw]);
   if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
-  return ctx;
+  return { ...ctx, user, ready: raw !== undefined };
 }

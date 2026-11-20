@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MapPin, Store, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -35,37 +36,40 @@ function NewListing({ user }: { user: User }) {
     }
   }
 
-  const blocked = !user.is_verified
-    ? "Your account must be verified by a hostel admin before you can sell."
-    : !user.upi_id
-      ? "Add a UPI ID to your profile first, so buyers know where to pay you."
-      : null;
-
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageTitle>Sell something</PageTitle>
-      {blocked ? (
-        <Notice tone="warn">
-          {blocked}{" "}
-          {user.is_verified && (
+    <div className="sell-layout">
+      <aside className="seller-summary">
+        <Store size={34} strokeWidth={1.5} aria-hidden />
+        <h2>Your storefront</h2>
+        <dl>
+          <dt><MapPin size={16} />Selling in</dt><dd>{user.hostel_name}</dd>
+          <dt><Wallet size={16} />Payment UPI ID</dt><dd>{user.upi_id ?? "Add one to start selling"}</dd>
+        </dl>
+        <Link href="/profile">Edit profile</Link>
+      </aside>
+      <section className="min-w-0">
+        <PageTitle>Create a listing</PageTitle>
+        {!user.upi_id ? (
+          <Notice tone="warn">
             <Link href="/profile" className="font-semibold underline">
-              Go to profile
-            </Link>
-          )}
-        </Notice>
-      ) : (
-        <Card>
-          <ListingForm
-            categories={categories}
-            hostel={hostels.find((h) => h.hostel_id === user.hostel_id)}
-            submitLabel="Publish and add photos"
-            saveDraft
-            error={error}
-            busy={busy}
-            onSubmit={create}
-          />
-        </Card>
-      )}
+              Add a UPI ID to your profile
+            </Link>{" "}
+            so buyers know where to pay you.
+          </Notice>
+        ) : (
+          <Card>
+            <ListingForm
+              categories={categories}
+              hostel={hostels.find((h) => h.hostel_id === user.hostel_id)}
+              submitLabel="Publish and add photos"
+              saveDraft
+              error={error}
+              busy={busy}
+              onSubmit={create}
+            />
+          </Card>
+        )}
+      </section>
     </div>
   );
 }

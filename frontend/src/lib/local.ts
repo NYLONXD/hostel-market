@@ -49,7 +49,7 @@ export const sessionStore = {
       return null;
     }
   },
-  getServerSnapshot: (): string | null => null,
+  getServerSnapshot: () => undefined,
 };
 
 export const local = {

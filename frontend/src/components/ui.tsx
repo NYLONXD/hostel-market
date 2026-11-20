@@ -1,6 +1,7 @@
 // Small shared UI pieces. Plain Tailwind, no component library.
 
 import Link from "next/link";
+import { ImageIcon, ShoppingBag } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { LISTING_STATUS_LABEL, ORDER_STATUS_LABEL } from "@/lib/format";
@@ -16,7 +17,7 @@ const variants: Record<Variant, string> = {
 };
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed";
 
 export function Button({ variant = "primary", className = "", ...props }: ComponentProps<"button"> & { variant?: Variant }) {
   return <button className={`${buttonBase} ${variants[variant]} ${className}`} {...props} />;
@@ -31,7 +32,7 @@ export function LinkButton({
 }
 
 const fieldBase =
-  "w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none";
+  "market-field w-full min-w-0 rounded-xl border border-line bg-card px-3.5 py-3 text-base text-ink placeholder:text-muted focus:border-brand";
 
 export const Input = ({ className = "", ...p }: ComponentProps<"input">) => <input className={`${fieldBase} ${className}`} {...p} />;
 export const Select = ({ className = "", ...p }: ComponentProps<"select">) => <select className={`${fieldBase} ${className}`} {...p} />;
@@ -50,7 +51,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={`rounded-xl border border-line bg-card p-4 sm:p-5 ${className}`}>{children}</div>;
+  return <div className={`market-card rounded-2xl border border-line bg-card p-5 sm:p-7 ${className}`}>{children}</div>;
 }
 
 export function ErrorBox({ error }: { error: string | null }) {
@@ -78,7 +79,8 @@ export function Spinner({ label = "Loading…" }: { label?: string }) {
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-line px-6 py-12 text-center">
+    <div className="empty-panel rounded-2xl border border-line bg-card px-6 py-12 text-center">
+      <ShoppingBag size={27} strokeWidth={1.5} className="mx-auto mb-3 text-brand" aria-hidden />
       <p className="font-display text-lg font-semibold">{title}</p>
       {children && <div className="mt-2 text-sm text-muted">{children}</div>}
     </div>
@@ -88,7 +90,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 export function PageTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{children}</h1>
+      <h1 className="section-title">{children}</h1>
       {action}
     </div>
   );
@@ -122,8 +124,8 @@ export const OrderBadge = ({ status }: { status: OrderStatus }) => (
 export function Photo({ src, alt, className = "" }: { src: string | null; alt: string; className?: string }) {
   if (!src) {
     return (
-      <div className={`flex items-center justify-center bg-brand-soft text-3xl text-muted ${className}`} aria-label={alt}>
-        📦
+      <div className={`photo-placeholder flex items-center justify-center ${className}`} role="img" aria-label={alt || "No listing photo"}>
+        <ImageIcon size={24} strokeWidth={1.4} aria-hidden />
       </div>
     );
   }

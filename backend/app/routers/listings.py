@@ -160,8 +160,7 @@ def my_listings(
 
 @router.post("/listings", status_code=201)
 def create_listing(body: ListingIn, user: CurrentUser) -> dict:
-    # The listings_validate trigger rejects unverified sellers, sellers without a
-    # UPI ID, and an allowed block outside the seller's hostel.
+    # The listings_validate trigger requires a seller UPI ID and checks the allowed block.
     row = db.fetch_one(
         """
         INSERT INTO listings (seller_id, category_id, title, description, item_condition, price,

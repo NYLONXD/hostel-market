@@ -32,8 +32,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <h1 className="mb-6 font-display text-3xl font-bold">Welcome back</h1>
+    <div className="auth-layout mx-auto max-w-md">
+      <h1 className="auth-title">Welcome back</h1>
       <Card>
         <form onSubmit={submit} className="space-y-4">
           <Field label="Email">

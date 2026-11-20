@@ -10,14 +10,14 @@ export function ListingCard({ l, showStatus = false }: { l: Listing; showStatus?
   return (
     <Link
       href={`/listings/${l.listing_id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-line bg-card transition hover:-translate-y-0.5 hover:shadow-md"
+      className="market-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-card transition hover:-translate-y-1 hover:shadow-md"
     >
       <div className="relative">
         <Photo src={l.cover_url} alt={l.title} className="aspect-[4/3] w-full" />
         <span className="price-tag absolute bottom-2 right-0 text-sm">{rupees(l.price)}</span>
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <p className="line-clamp-2 font-semibold group-hover:text-brand">{l.title}</p>
+      <div className="flex flex-1 flex-col gap-1 p-3.5 sm:p-4">
+        <p className="line-clamp-2 font-display text-lg leading-tight font-bold group-hover:text-brand">{l.title}</p>
         <p className="text-xs text-muted">
           {l.category_name} · {conditionLabel(l.condition)}
         </p>
